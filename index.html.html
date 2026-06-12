@@ -1,0 +1,214 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><title>App Necropsia - Morte Súbita</title><style>
+:root{
+--bg:#eef3f6; --card:#ffffff; --ink:#1d2b34; --muted:#5f7280; --line:#d8e2e8;
+--primary:#365a6d; --primary2:#254555; --soft:#e8f0f4; --chip:#f4f8fa; --chipOn:#d7e8f0;
+--danger:#7d2e2e; --ok:#2f6650;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;line-height:1.35}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--primary2),var(--primary));color:white;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.15)}
+header h1{font-size:18px;margin:0 0 4px;font-weight:750;letter-spacing:.2px}
+header p{font-size:12px;margin:0;opacity:.92}
+main{max-width:1040px;margin:0 auto;padding:14px 12px 90px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{border:0;border-radius:10px;padding:10px 12px;font-weight:700;cursor:pointer;background:var(--primary);color:white;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+button.secondary{background:#6b7d88}.danger{background:var(--danger)}.ok{background:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:12px 0;box-shadow:0 2px 10px rgba(34,58,72,.05);overflow:hidden}
+details.card > summary{list-style:none;cursor:pointer;padding:14px 14px;background:#fbfdfe;border-bottom:1px solid var(--line);font-weight:850;color:var(--primary2)}
+details.card > summary::-webkit-details-marker{display:none}
+.content{padding:12px 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:760px){.grid,.grid3{grid-template-columns:1fr} header h1{font-size:16px}}
+label{font-size:12px;font-weight:750;color:var(--muted);display:block;margin:0 0 5px}
+input,textarea,select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff;color:var(--ink);font:inherit;outline:none}
+textarea{min-height:62px;resize:vertical}.free{min-height:54px;background:#fbfdfe}
+.sub{margin:14px 0 8px;font-size:13px;font-weight:900;color:#233f4e;text-transform:uppercase;letter-spacing:.35px;border-left:4px solid var(--primary);padding-left:8px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0 10px}
+.chip{border:1px solid var(--line);background:var(--chip);border-radius:999px;padding:8px 10px;font-size:13px;color:#24404f;cursor:pointer;user-select:none;box-shadow:none}
+.chip.on{background:var(--chipOn);border-color:#9cb9c8;color:#153746;font-weight:800}
+.box{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0;background:#fcfeff}
+.box h3{margin:0 0 4px;font-size:15px;color:#1e4254}
+.box small{color:var(--muted)}
+.lesion-card{border:1px dashed #b9c9d2;border-radius:14px;background:#fbfdfe;padding:10px;margin:10px 0}
+.lesion-head{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:8px}.lesion-head b{color:#24495a}
+#output{white-space:pre-wrap;min-height:360px;background:#0f1f28;color:#eef7fb;border-radius:14px;border:1px solid #0b1720;padding:14px;font-family:Consolas,Menlo,monospace;font-size:13px;line-height:1.45}
+.mini{font-size:11px;color:#6f838e}.inline{display:flex;gap:8px;align-items:end}.inline>*{flex:1}.inline button{flex:0 0 auto}
+.matrix-row,.fragment-row,.scar-row{display:grid;grid-template-columns:1.2fr 1fr auto;gap:8px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:8px;margin:8px 0;background:#fbfdfe}
+.matrix-row .chip{display:inline-block;text-align:center}
+@media(max-width:760px){.matrix-row,.fragment-row,.scar-row{grid-template-columns:1fr}}
+</style></head><body><header><h1>Necropsia Médico-Legal - Morte Súbita</h1><p>Formulário clicável para uso durante a necropsia. Texto final por tópicos, sem conclusão e sem discussão.</p></header><main><div class="toolbar"><button onclick="generateReport()">Gerar texto</button><button class="secondary" onclick="copyReport()">Copiar texto</button><button class="secondary" onclick="expandAll(true)">Abrir tudo</button><button class="secondary" onclick="expandAll(false)">Fechar tudo</button><button class="danger" onclick="clearAll()">Limpar</button></div><details class="card" open><summary>INTRODUÇÃO</summary><div class="content grid3"><div><label>NIC</label><input id="intro_nic" /></div><div><label>Data do exame</label><input id="intro_data" /></div><div><label>Hora do exame</label><input id="intro_hora" /></div></div></details><details class="card" open><summary>1. HISTÓRICO</summary><div class="content"><label>Histórico informado</label>
+<textarea id="historico" class="free"></textarea>
+</div></details><details class="card" open><summary>2. ANÁLISE EXTERNA - Constituição, vestes e identificação corporal</summary><div class="content"><div class="sub">Constituição</div><div class="chips" data-key="constituicao"><span class="chip">cadáver adulto</span><span class="chip">cadáver idoso</span><span class="chip">cadáver jovem</span><span class="chip">biótipo longilíneo</span><span class="chip">biótipo normolíneo</span><span class="chip">biótipo brevilíneo</span><span class="chip">sem deformidades aparentes</span><span class="chip">com deformidades aparentes</span></div>
+<textarea class="free" data-free="constituicao"></textarea>
+<div class="grid"><div><label>Vestes</label><textarea id="vestes_txt" class="free"></textarea></div><div><label>Estatura</label><input id="estatura" /></div></div><div class="sub">Sujicidades</div><div class="chips" data-key="sujicidades"><span class="chip">ausentes</span><span class="chip">sujicidade terrosa</span><span class="chip">sujicidade sanguinolenta</span><span class="chip">sujicidade oleosa</span><span class="chip">fezes</span><span class="chip">urina</span><span class="chip">vômito</span><span class="chip">material vegetal</span></div>
+<textarea class="free" data-free="sujicidades"></textarea>
+<div class="sub">Sexo</div><div class="chips" data-key="sexo"><span class="chip">masculino</span><span class="chip">feminino</span><span class="chip">indeterminado ao exame externo</span></div><div class="sub">Idade aparente</div><div class="chips" data-key="idade_aparente"><span class="chip">criança</span><span class="chip">adolescente</span><span class="chip">adulto jovem</span><span class="chip">adulto</span><span class="chip">meia-idade</span><span class="chip">idoso</span><span class="chip">senil</span></div>
+<textarea class="free" data-free="idade_aparente"></textarea>
+<div class="grid"><div><label>Cor dos olhos</label><input id="olhos" /></div><div><label>Cabelos</label><input id="cabelos" /></div></div><div class="sub">Pelos faciais</div><div class="chips" data-key="pelos_faciais"><span class="chip">ausentes</span><span class="chip">barba</span><span class="chip">bigode</span><span class="chip">barba e bigode</span><span class="chip">raspados</span><span class="chip">grisalhos</span></div>
+<textarea class="free" data-free="pelos_faciais"></textarea>
+<div class="sub">Compleição</div><div class="chips" data-key="compleicao"><span class="chip">delgada</span><span class="chip">média</span><span class="chip">robusta</span><span class="chip">obesa</span><span class="chip">musculosa</span><span class="chip">caquética</span></div><div class="sub">Cor da pele</div><div class="chips" data-key="cor_pele"><span class="chip">branca</span><span class="chip">parda</span><span class="chip">preta</span><span class="chip">amarelada</span><span class="chip">avermelhada</span><span class="chip">cianótica</span><span class="chip">pálida</span></div>
+<textarea class="free" data-free="cor_pele"></textarea>
+<div class="sub">Estado nutricional</div><div class="chips" data-key="estado_nutricional"><span class="chip">eutrófico</span><span class="chip">sobrepeso</span><span class="chip">obesidade</span><span class="chip">obesidade importante</span><span class="chip">magreza</span><span class="chip">caquexia</span><span class="chip">desnutrição aparente</span></div>
+<textarea class="free" data-free="estado_nutricional"></textarea>
+<div class="sub">Cicatrizes e tatuagens</div><div class="hint">Adicione quantas descrições forem necessárias. Campo livre para localização, dimensões, desenho/forma, coloração e demais características.</div><div id="scars"></div><button type="button" class="ok" onclick="addScar()">Adicionar cicatriz/tatuagem</button></div></details><details class="card" open><summary>3. FENÔMENOS CADAVÉRICOS</summary><div class="content"><div class="sub">3.1 Rigidez cadavérica</div><div class="chips" data-key="rigidez"><span class="chip">ausente</span><span class="chip">discreta</span><span class="chip">moderada</span><span class="chip">intensa</span><span class="chip">generalizada</span><span class="chip">em mandíbula</span><span class="chip">em membros superiores</span><span class="chip">em membros inferiores</span><span class="chip">desfeita parcialmente</span></div>
+<textarea class="free" data-free="rigidez"></textarea>
+<div class="sub">3.2 Livores de hipóstase</div><div class="chips" data-key="livores"><span class="chip">ausentes</span><span class="chip">presentes</span><span class="chip">posteriores</span><span class="chip">dorsais</span><span class="chip">declivos</span><span class="chip">violáceos</span><span class="chip">avermelhados</span><span class="chip">fixos</span><span class="chip">não fixos</span><span class="chip">confluentes</span><span class="chip">não confluentes</span><span class="chip">digitopressão positiva</span><span class="chip">digitopressão negativa</span></div>
+<textarea class="free" data-free="livores"></textarea>
+<div class="sub">3.3 Algor cadavérico ao toque</div><div class="chips" data-key="algor"><span class="chip">corpo frio ao toque</span><span class="chip">corpo morno ao toque</span><span class="chip">corpo com temperatura próxima ao ambiente</span><span class="chip">resfriamento predominante em extremidades</span></div>
+<textarea class="free" data-free="algor"></textarea>
+<div class="sub">3.4 Dessecamento cadavérico</div><div class="chips" data-key="dessecamento"><span class="chip">ausente</span><span class="chip">presente em lábios</span><span class="chip">presente em conjuntivas</span><span class="chip">presente em escoriações</span><span class="chip">mancha negra esclerótica</span><span class="chip">sinal de Stenon-Louis</span><span class="chip">pele apergaminhada</span><span class="chip">ressecamento de mucosas</span></div>
+<textarea class="free" data-free="dessecamento"></textarea>
+</div></details><details class="card" open><summary>4. PELE, MUCOSAS E LESÕES EXTERNAS</summary><div class="content"><div class="sub">Pele e mucosas</div><div class="chips" data-key="pele_mucosas"><span class="chip">pele íntegra nas áreas examinadas</span><span class="chip">palidez cutânea</span><span class="chip">cianose de extremidades</span><span class="chip">cianose labial</span><span class="chip">coloração amarelada/ictérica</span><span class="chip">coloração avermelhada</span><span class="chip">mucosas hipocoradas</span><span class="chip">mucosas cianóticas</span><span class="chip">petéquias conjuntivais</span><span class="chip">equimoses esparsas</span><span class="chip">escoriações superficiais</span></div>
+<textarea class="free" data-free="pele_mucosas"></textarea>
+<div class="sub">Lesões externas</div><div class="hint">Adicione quantas lesões forem necessárias. Cada lesão tem campos próprios para localização e características.</div><div id="lesions"></div><button type="button" class="ok" onclick="addLesion()">Adicionar lesão</button></div></details><details class="card" open><summary>5. SINAIS DE ASSISTÊNCIA MÉDICA</summary><div class="content"><div class="chips" data-key="assistencia"><span class="chip">ausentes</span><span class="chip">punções venosas periféricas</span><span class="chip">punção venosa central</span><span class="chip">tubo orotraqueal</span><span class="chip">cânula de traqueostomia</span><span class="chip">compressões torácicas/reanimação</span><span class="chip">marcas de eletrodos</span><span class="chip">desfibrilação/cardioversão</span><span class="chip">curativos</span><span class="chip">sonda vesical</span><span class="chip">sonda nasogástrica</span><span class="chip">dreno torácico</span><span class="chip">acesso intraósseo</span></div>
+<textarea class="free" data-free="assistencia"></textarea>
+</div></details><details class="card" open><summary>6. EXAME INTERNO - Técnica de Virchow</summary><div class="content"><div class="hint">Texto-base editável por região/órgão, com opções morfológicas clicáveis. O texto final reproduz apenas itens preenchidos/selecionados.</div><div id="internalExam"></div></div></details><details class="card" open><summary>7. EXAMES COMPLEMENTARES</summary><div class="content"><div class="sub">Exames solicitados</div><div class="chips" data-key="exames"><span class="chip">radiológico</span><span class="chip">toxicológico post mortem</span><span class="chip">alcoolemia post mortem</span><span class="chip">toxicológico para agrotóxicos e pesticidas</span><span class="chip">anatomopatológico</span></div>
+<textarea class="free" data-free="exames"></textarea>
+<div class="sub">7.1 Matrizes para toxicologia/alcoolemia</div><div class="hint">Clique na matriz coletada e preencha o respectivo número do lacre ao lado.</div><div id="matrixBox"><div class="matrix-row"><span class="chip" data-matrix="sangue periférico">sangue periférico</span><div><label>Nº do lacre</label><input data-matrix-lacre="sangue periférico" /></div><div></div></div><div class="matrix-row"><span class="chip" data-matrix="sangue cardíaco">sangue cardíaco</span><div><label>Nº do lacre</label><input data-matrix-lacre="sangue cardíaco" /></div><div></div></div><div class="matrix-row"><span class="chip" data-matrix="urina">urina</span><div><label>Nº do lacre</label><input data-matrix-lacre="urina" /></div><div></div></div><div class="matrix-row"><span class="chip" data-matrix="humor vítreo">humor vítreo</span><div><label>Nº do lacre</label><input data-matrix-lacre="humor vítreo" /></div><div></div></div><div class="matrix-row"><span class="chip" data-matrix="conteúdo gástrico/estômago">conteúdo gástrico/estômago</span><div><label>Nº do lacre</label><input data-matrix-lacre="conteúdo gástrico/estômago" /></div><div></div></div></div>
+<textarea class="free" data-free="matrizes"></textarea>
+<div class="sub">Radiológico</div><div class="chips" data-key="radiologico"><span class="chip">não solicitado</span><span class="chip">solicitado</span><span class="chip">radiografias</span><span class="chip">tomografia computadorizada</span><span class="chip">sem alterações ósseas agudas aparentes</span><span class="chip">aguardando resultado</span></div>
+<textarea class="free" data-free="radiologico"></textarea>
+<div class="sub">Toxicológico post mortem</div><div class="chips" data-key="toxicologico"><span class="chip">não solicitado</span><span class="chip">solicitado</span><span class="chip">sangue periférico coletado</span><span class="chip">sangue cardíaco coletado</span><span class="chip">urina coletada</span><span class="chip">humor vítreo coletado</span><span class="chip">conteúdo gástrico coletado</span></div>
+<textarea class="free" data-free="toxicologico"></textarea>
+<div class="sub">Alcoolemia post mortem</div><div class="chips" data-key="alcoolemia"><span class="chip">não solicitada</span><span class="chip">solicitada</span><span class="chip">sangue periférico coletado</span><span class="chip">sangue cardíaco coletado</span><span class="chip">humor vítreo coletado</span></div>
+<textarea class="free" data-free="alcoolemia"></textarea>
+<div class="sub">Toxicológico para agrotóxicos e pesticidas</div><div class="chips" data-key="agrotoxicos"><span class="chip">não solicitado</span><span class="chip">solicitado</span><span class="chip">conteúdo gástrico coletado</span><span class="chip">sangue coletado</span><span class="chip">urina coletada</span><span class="chip">fragmento hepático coletado</span></div>
+<textarea class="free" data-free="agrotoxicos"></textarea>
+<div class="sub">Anatomopatológico - fragmentos e lacre</div><div class="hint">Cada linha deve conter o FRAGMENTO e o respectivo Nº do lacre.</div><div id="fragments"></div><button type="button" class="ok" onclick="addFragment()">Adicionar fragmento</button>
+<textarea class="free" data-free="fragmentos"></textarea>
+</div></details><details class="card" open><summary>TEXTO GERADO</summary><div class="content"><div class="toolbar"><button onclick="generateReport()">Atualizar texto</button><button class="secondary" onclick="copyReport()">Copiar</button></div><div id="output"></div></div></details></main><script>
+const internalData = [
+{title:'6.1 Cavidade craniana', key:'int_cranio', base:'Aberta a cavidade craniana pela técnica usual, com retirada da calota craniana e exame do conteúdo intracraniano. Calota craniana, meninges, encéfalo, vasos da base e ventrículos foram avaliados macroscopicamente, pesquisando hemorragias intracranianas, edema cerebral, eventos vasculares encefálicos, alterações meníngeas e lesões expansivas.', opts:['calota craniana íntegra','sem fraturas de calota','hematoma epidural','hematoma subdural','hemorragia subaracnoide basal','hemorragia subaracnoide difusa','hemorragia intraparenquimatosa','hemorragia intraventricular','edema cerebral','giros achatados','sulcos apagados','sinais de herniação cerebral','vasos da base ateromatosos','aneurisma sacular suspeito/identificado','área de amolecimento encefálico compatível com infarto','lesão tumoral expansiva','exsudato meníngeo purulento','encéfalo sem lesões focais macroscópicas']},
+{title:'6.2 Pescoço e vias aéreas superiores', key:'int_pescoco', base:'Dissecado o pescoço por planos, com exame da musculatura cervical, estruturas vasculares, cartilagens laríngeas, osso hioide, laringe, faringe, epiglote, glote, traqueia proximal e tireoide. As vias aéreas superiores foram avaliadas quanto à permeabilidade, presença de secreções, conteúdo alimentar, corpo estranho, edema de glote, broncoaspiração e sinais hemorrágicos cervicais.', opts:['musculatura cervical sem infiltração hemorrágica','musculatura cervical com infiltração hemorrágica','osso hioide íntegro','cartilagens laríngeas íntegras','sem sinais de constrição cervical interna','vias aéreas superiores pérvias','obstrução por corpo estranho','presença de conteúdo alimentar em via aérea','sinais de broncoaspiração','edema de glote','mucosa laríngea congesta','traqueia com secreção espumosa','traqueia com secreção mucopurulenta','tireóide sem alterações macroscópicas relevantes','bócio/nódulo tireoidiano','hemorragia peri-hioidea/perilaríngea ausente']},
+{title:'6.3 Cavidade torácica', key:'int_torax', base:'Aberta a cavidade torácica, com inspeção das pleuras, mediastino, pericárdio, pulmões, coração e grandes vasos. Foram avaliados líquidos cavitários, aderências, derrames, hemotórax, pneumotórax, hemopericárdio, tamponamento cardíaco, aorta torácica e demais alterações de relevância para morte súbita.', opts:['pleuras lisas e brilhantes','sem hemotórax','hemotórax','pneumotórax','derrame pleural direito discreto','derrame pleural esquerdo discreto','derrame pleural bilateral moderado','aderências pleurais','pericárdio íntegro','saco pericárdico sem derrame significativo','hemopericárdio','tamponamento cardíaco','mediastino sem coleção hemorrágica','hemorragia mediastinal','aorta torácica com ateromatose','dissecção de aorta suspeita/identificada','aneurisma de aorta torácica']},
+{title:'6.4 Cavidade abdominal', key:'int_abdome', base:'Aberta a cavidade abdominal, com inspeção do peritônio, diafragma, fígado, vias biliares, estômago, alças intestinais, pâncreas, baço, rins, bexiga, grandes vasos abdominais e órgãos pélvicos quando presentes. Pesquisaram-se hemoperitônio, peritonite, isquemia intestinal, pancreatite, rotura vascular, aneurisma de aorta abdominal e alterações infecciosas ou hemorrágicas.', opts:['peritônio liso e brilhante','sem hemoperitônio','hemoperitônio','líquido livre abdominal','ascite','aderências peritoneais','sem sinais de peritonite','exsudato purulento/peritonite','aorta abdominal ateromatosa','aneurisma de aorta abdominal','rotura de aneurisma suspeita/identificada','sem rotura de vísceras macroscópica','diafragma íntegro','sem isquemia intestinal macroscópica']},
+{title:'6.5 Coração', key:'int_coracao', base:'Coração retirado e examinado macroscopicamente, avaliando dimensões, peso estimado, espessura das paredes ventriculares, cavidades, endocárdio, miocárdio, pericárdio e septo interventricular. Miocárdio seccionado em cortes seriados, pesquisando áreas de palidez, amolecimento, hemorragia, fibrose, cicatrizes ou outras alterações focais.', opts:['cardiomegalia','hipertrofia ventricular esquerda','hipertrofia concêntrica do ventrículo esquerdo','dilatação ventricular esquerda','dilatação ventricular direita','miocárdio pardo-avermelhado','áreas esbranquiçadas cicatriciais','área pálida/amarelada suspeita de infarto recente','endocárdio sem vegetações','pericárdio sem alterações relevantes','septo interventricular espessado','sem rotura miocárdica macroscópica','miocardiopatia dilatada macroscópica','miocardiopatia hipertrófica suspeita','fibrose miocárdica']},
+{title:'6.6 Coronárias', key:'int_coronarias', base:'Coronárias dissecadas e avaliadas em seus principais ramos, incluindo tronco da coronária esquerda, artéria descendente anterior, artéria circunflexa e artéria coronária direita, com pesquisa de ateromatose, calcificações, redução luminal, trombose, hemorragia de placa e oclusões.', opts:['tronco da coronária esquerda pérvio','descendente anterior pérvia','descendente anterior com aterosclerose leve','descendente anterior com aterosclerose moderada','descendente anterior com aterosclerose grave','circunflexa com aterosclerose leve','circunflexa com aterosclerose moderada','circunflexa com aterosclerose grave','coronária direita com aterosclerose leve','coronária direita com aterosclerose moderada','coronária direita com aterosclerose grave','placas calcificadas','redução luminal importante','trombose intraluminal','hemorragia de placa','oclusão coronariana','sem trombose macroscópica']},
+{title:'6.7 Valvas cardíacas', key:'int_valvas', base:'Valvas cardíacas examinadas quanto à mobilidade, espessamento, calcificação, retração, vegetações, fenestrações e alterações dos anéis valvares, com inspeção das valvas aórtica, mitral, tricúspide e pulmonar.', opts:['valva aórtica sem alterações grosseiras','valva aórtica calcificada','estenose aórtica macroscópica','valva mitral sem alterações grosseiras','valva mitral calcificada','anel mitral calcificado','valva tricúspide sem alterações grosseiras','valva pulmonar sem alterações grosseiras','sem vegetações valvares','espessamento valvar','vegetações valvares','insuficiência valvar suspeita por dilatação anular']},
+{title:'6.8 Pulmão direito', key:'int_pulmao_d', base:'Pulmão direito examinado quanto a volume, peso estimado, coloração, crepitação, congestão, edema, enfisema, antracose, consolidações, secreções brônquicas e presença de trombos nos ramos vasculares principais.', opts:['congesto','edemaciado','aumentado de peso','espuma rósea à expressão','crepitação preservada','enfisema','antracose','consolidação pneumônica','sem consolidações','sem trombos nos ramos principais','secreção brônquica espumosa','áreas de atelectasia','edema pulmonar acentuado','hemorragia pulmonar']},
+{title:'6.9 Pulmão esquerdo', key:'int_pulmao_e', base:'Pulmão esquerdo examinado quanto a volume, peso estimado, coloração, crepitação, congestão, edema, enfisema, antracose, consolidações, secreções brônquicas e presença de trombos nos ramos vasculares principais.', opts:['congesto','edemaciado','aumentado de peso','espuma rósea à expressão','crepitação preservada','enfisema','antracose','consolidação pneumônica','sem consolidações','sem trombos nos ramos principais','secreção brônquica espumosa','áreas de atelectasia','edema pulmonar acentuado','hemorragia pulmonar']},
+{title:'6.10 Artérias pulmonares', key:'int_art_pulm', base:'Tronco da artéria pulmonar e ramos principais avaliados por abertura longitudinal, pesquisando tromboembolismo pulmonar, trombos aderidos ou livres, êmbolos recentes, obstrução luminal e alterações da parede vascular.', opts:['luz vascular pérvia','sem tromboembolismo macroscópico','trombo em sela','trombos em ramos principais','trombos em ramos segmentares','material trombótico aderido','êmbolos recentes suspeitos','obstrução luminal importante']},
+{title:'6.11 Fígado', key:'int_figado', base:'Fígado examinado quanto a volume, peso estimado, cápsula, bordas, consistência, coloração e superfície de corte, pesquisando congestão, esteatose, fibrose, cirrose, lesões focais e padrão de congestão crônica.', opts:['congesto','hepatomegalia','esteatose macroscópica','fígado em noz-moscada','bordas rombas','superfície lisa','superfície nodular','cirrose macroscópica','sem lesões focais','cápsula íntegra','necrose/áreas amareladas','abscessos/lesões infecciosas']},
+{title:'6.12 Pâncreas', key:'int_pancreas', base:'Pâncreas examinado quanto à topografia, coloração, consistência, lobulação, tecido adiposo peripancreático, áreas hemorrágicas, necrose, fibrose ou outras alterações macroscópicas.', opts:['sem alterações macroscópicas relevantes','congesto','esteatose pancreática','áreas hemorrágicas','fibrose','sem necrose macroscópica','edema peripancreático','autólise','pancreatite hemorrágica suspeita','necrose gordurosa peripancreática']},
+{title:'6.13 Baço', key:'int_baco', base:'Baço examinado quanto a volume, cápsula, consistência, coloração, polpa esplênica e superfície de corte, pesquisando congestão, friabilidade, roturas, infartos ou lesões focais.', opts:['congesto','cápsula íntegra','sem lesões traumáticas','aumentado de volume','polpa esplênica friável','amolecido','sem lesões focais','áreas pálidas compatíveis com infarto antigo','rotura esplênica','esplenomegalia']},
+{title:'6.14 Rim direito', key:'int_rim_d', base:'Rim direito examinado quanto a cápsula, superfície cortical, espessura cortical, relação córtico-medular, pelve renal, cálices, vasos hilares e presença de cistos, cicatrizes, nefroesclerose, obstrução ou lesões focais.', opts:['congesto','cápsula destacável','cápsula aderida','superfície lisa','superfície granular','cistos simples','cicatrizes corticais','nefroesclerose macroscópica','relação córtico-medular preservada','sem obstrução pielocalicial','cálculos','pielonefrite suspeita','hidronefrose']},
+{title:'6.15 Rim esquerdo', key:'int_rim_e', base:'Rim esquerdo examinado quanto a cápsula, superfície cortical, espessura cortical, relação córtico-medular, pelve renal, cálices, vasos hilares e presença de cistos, cicatrizes, nefroesclerose, obstrução ou lesões focais.', opts:['congesto','cápsula destacável','cápsula aderida','superfície lisa','superfície granular','cistos simples','cicatrizes corticais','nefroesclerose macroscópica','relação córtico-medular preservada','sem obstrução pielocalicial','cálculos','pielonefrite suspeita','hidronefrose']},
+{title:'6.16 Estômago', key:'int_estomago', base:'Estômago aberto pela grande curvatura, com avaliação do conteúdo gástrico, odor, quantidade, coloração, presença de comprimidos, alimentos, líquidos, corpos estranhos, lesões da mucosa, erosões, hemorragias ou sinais de aspiração correlata.', opts:['mucosa gástrica preservada','conteúdo alimentar','conteúdo líquido','conteúdo escasso','odor etílico','comprimidos presentes','sem corpos estranhos','erosões gástricas','mucosa congesta','sem lesões hemorrágicas significativas','conteúdo enegrecido','hemorragia digestiva alta suspeita']},
+{title:'6.17 Alças intestinais', key:'int_intestino', base:'Alças intestinais examinadas quanto à distensão, serosa, conteúdo, perfuração, isquemia, hemorragia, aderências, obstrução, alterações inflamatórias ou massas evidentes.', opts:['alças sem distensão importante','serosa lisa e brilhante','sem perfuração','sem isquemia macroscópica','sem hemorragia digestiva evidente','conteúdo fecal habitual','distensão gasosa','aderências','áreas congestas','sem massas evidentes','isquemia mesentérica suspeita','obstrução intestinal','volvo/torção suspeita']},
+{title:'6.18 Útero e anexos', key:'int_utero', base:'Útero e anexos examinados quando presentes, avaliando dimensões, serosa, cavidade uterina, endométrio, miométrio, ovários, tubas uterinas, presença de gestação, massas, hemorragias ou alterações macroscópicas.', opts:['útero sem alterações grosseiras','útero aumentado de volume','cavidade uterina sem conteúdo anômalo','miométrio sem lesões grosseiras','ovários sem alterações grosseiras','anexos sem alterações grosseiras','ausente/não aplicável','histerectomia prévia','não avaliado','gestação suspeita','hemorragia uterina']},
+{title:'6.19 Bexiga', key:'int_bexiga', base:'Bexiga urinária examinada quanto ao grau de repleção, aspecto da mucosa, conteúdo urinário, coágulos, lesões, cálculos, espessamento parietal e sinais de instrumentação.', opts:['bexiga vazia','bexiga com urina','mucosa vesical preservada','mucosa congesta','sem cálculos','coágulos intravesicais','sonda vesical presente','espessamento parietal','sem alterações grosseiras']}
+];
+function chipHTML(arr){return arr.map(x=>`<span class="chip">${x}</span>`).join('')}
+function buildInternal(){
+const wrap=document.getElementById('internalExam'); wrap.innerHTML='';
+internalData.forEach(o=>{
+const div=document.createElement('div'); div.className='box';
+div.innerHTML=`<h3>${o.title}</h3><small>Texto-base editável:</small><textarea class="free base-text" data-base="${o.key}">${o.base}</textarea><div class="chips" data-key="${o.key}">${chipHTML(o.opts)}</div><textarea class="free" data-free="${o.key}"></textarea>`;
+wrap.appendChild(div);
+});
+}
+function initChips(){
+document.body.addEventListener('click',e=>{if(e.target.classList.contains('chip')) e.target.classList.toggle('on')});
+}
+function selected(key){return [...document.querySelectorAll(`.chips[data-key="${key}"] .chip.on`)].map(x=>x.textContent.trim())}
+function free(key){const el=document.querySelector(`[data-free="${key}"]`);return el?el.value.trim():''}
+function base(key){const el=document.querySelector(`[data-base="${key}"]`);return el?el.value.trim():''}
+function val(id){const el=document.getElementById(id);return el&&el.value.trim()?el.value.trim():''}
+function line(title,key){const arr=selected(key);const f=free(key);const parts=[];if(arr.length)parts.push(arr.join('; '));if(f)parts.push(f);return parts.length?`${title}: ${parts.join('; ')}.`:''}
+function simpleLine(title,value){return value?`${title}: ${value}.`:''}
+function section(title, lines){const good=lines.filter(Boolean);return good.length?`${title}\n${good.join('\n')}\n`:''}
+let scarCount=0;
+function addScar(){
+scarCount++;
+const wrap=document.getElementById('scars');
+const div=document.createElement('div'); div.className='scar-row';
+div.innerHTML=`<div style="grid-column:1 / -2"><label>Cicatriz/tatuagem ${scarCount}</label><textarea class="free" data-scar-field></textarea></div><button type="button" class="danger" onclick="this.closest('.scar-row').remove()">Remover</button>`;
+wrap.appendChild(div);
+}
+function scarsText(){
+return [...document.querySelectorAll('[data-scar-field]')].map((el,i)=>el.value.trim()?`Cicatriz/tatuagem ${i+1}: ${el.value.trim()}.`:'').filter(Boolean);
+}
+let lesionCount=0;
+function addLesion(){
+lesionCount++;
+const wrap=document.getElementById('lesions');
+const div=document.createElement('div'); div.className='lesion-card'; div.dataset.lesion=lesionCount;
+div.innerHTML=`
+<div class="lesion-head"><b>Lesão ${lesionCount}</b><button type="button" class="danger" onclick="removeLesion(this)">Remover</button></div><div class="sub">Tipo de ferimento</div><div class="chips" data-key="lesao_tipo_${lesionCount}"><span class="chip">ferimento punctório</span><span class="chip">ferimento cortante</span><span class="chip">ferimento contuso</span><span class="chip">ferimento perfurocortante</span><span class="chip">ferimento perfurocontuso</span><span class="chip">ferimento cortocontuso</span><span class="chip">escoriação</span><span class="chip">equimose</span><span class="chip">hematoma</span><span class="chip">com características vitais</span><span class="chip">sem características vitais evidentes</span><span class="chip">infiltração hemorrágica presente</span><span class="chip">infiltração hemorrágica ausente</span><span class="chip">bordas infiltradas de sangue</span></div><div class="grid"><div><label>Localização</label><input data-lesion-field="local" /></div><div><label>Dimensões</label><input data-lesion-field="dimensoes" /></div></div><div class="grid"><div><label>Forma/bordas</label><input data-lesion-field="bordas" /></div><div><label>Profundidade/direção</label><input data-lesion-field="profundidade" /></div></div><div class="grid"><div><label>Coloração/infiltração hemorrágica</label><input data-lesion-field="cor" /></div><div><label>Sinais adjacentes</label><input data-lesion-field="adjacentes" /></div></div><label>Características adicionais do ferimento punctório/cortante/contuso/perfurocortante/perfurocontuso/cortocontuso</label><textarea class="free" data-lesion-field="descricao"></textarea>`;
+wrap.appendChild(div);
+}
+function removeLesion(btn){btn.closest('.lesion-card').remove()}
+function lesionText(){
+const cards=[...document.querySelectorAll('.lesion-card')];
+return cards.map((card,i)=>{
+const n=i+1; const id=card.dataset.lesion;
+const tipos=[...card.querySelectorAll(`.chips[data-key="lesao_tipo_${id}"] .chip.on`)].map(x=>x.textContent.trim()).join('; ');
+const get=f=>{const el=card.querySelector(`[data-lesion-field="${f}"]`);return el?el.value.trim():''}
+const parts=[];
+if(tipos) parts.push(`tipo: ${tipos}`);
+if(get('local')) parts.push(`localização: ${get('local')}`);
+if(get('dimensoes')) parts.push(`dimensões: ${get('dimensoes')}`);
+if(get('bordas')) parts.push(`forma/bordas: ${get('bordas')}`);
+if(get('profundidade')) parts.push(`profundidade/direção: ${get('profundidade')}`);
+if(get('cor')) parts.push(`coloração/infiltração: ${get('cor')}`);
+if(get('adjacentes')) parts.push(`sinais adjacentes: ${get('adjacentes')}`);
+if(get('descricao')) parts.push(`descrição: ${get('descricao')}`);
+return parts.length?`Lesão ${n}: ${parts.join('; ')}.`:'';
+}).filter(Boolean);
+}
+function addFragment(fragmento='', lacre=''){
+const wrap=document.getElementById('fragments');
+const div=document.createElement('div'); div.className='fragment-row';
+div.innerHTML=`<div><label>FRAGMENTO</label><input data-frag-name value="${fragmento}" /></div><div><label>Nº do lacre</label><input data-frag-lacre value="${lacre}" /></div><button type="button" class="danger" onclick="this.closest('.fragment-row').remove()">Remover</button>`;
+wrap.appendChild(div);
+}
+function fragmentText(){
+return [...document.querySelectorAll('.fragment-row')].map((row,i)=>{
+const frag=row.querySelector('[data-frag-name]').value.trim();
+const lacre=row.querySelector('[data-frag-lacre]').value.trim();
+if(!frag && !lacre) return '';
+return `Fragmento ${i+1}: ${frag || 'não especificado'}${lacre ? `; Nº do lacre: ${lacre}` : ''}.`;
+}).filter(Boolean);
+}
+function matrixText(){
+const arr=[...document.querySelectorAll('#matrixBox .matrix-row')].map(row=>{
+const chip=row.querySelector('.chip');
+const input=row.querySelector('input');
+if(!chip.classList.contains('on') && !input.value.trim()) return '';
+return `${chip.textContent.trim()}${input.value.trim()?` - lacre nº ${input.value.trim()}`:''}`;
+}).filter(Boolean);
+const f=free('matrizes'); if(f) arr.push(f);
+return arr.length?`7.1 Matrizes para toxicologia/alcoolemia: ${arr.join('; ')}.`:'';
+}
+function generateReport(){
+const out=[];
+out.push('NECROPSIA MÉDICO-LEGAL - MORTE SÚBITA'); out.push('');
+out.push(section('INTRODUÇÃO',[simpleLine('NIC',val('intro_nic')),simpleLine('Data do exame',val('intro_data')),simpleLine('Hora do exame',val('intro_hora'))]));
+out.push(section('1. HISTÓRICO',[val('historico')]));
+out.push(section('2. ANÁLISE EXTERNA - CONSTITUIÇÃO, VESTES E IDENTIFICAÇÃO CORPORAL',[
+line('Constituição', 'constituicao'), simpleLine('Vestes', val('vestes_txt')), line('Sujicidades','sujicidades'), line('Sexo','sexo'), simpleLine('Estatura',val('estatura')), line('Idade aparente','idade_aparente'), line('Pelos faciais','pelos_faciais'), simpleLine('Cor dos olhos',val('olhos')), simpleLine('Cabelos',val('cabelos')), line('Compleição','compleicao'), line('Cor da pele','cor_pele'), line('Estado nutricional','estado_nutricional'), ...scarsText()
+]));
+out.push(section('3. FENÔMENOS CADAVÉRICOS',[
+line('3.1 Rigidez cadavérica','rigidez'), line('3.2 Livores de hipóstase','livores'), line('3.3 Algor cadavérico ao toque','algor'), line('3.4 Dessecamento cadavérico','dessecamento')
+]));
+out.push(section('4. PELE, MUCOSAS E LESÕES EXTERNAS',[line('Pele e mucosas','pele_mucosas'), ...lesionText()]));
+out.push(section('5. SINAIS DE ASSISTÊNCIA MÉDICA',[line('Assistência médica','assistencia')]));
+const internalLines=internalData.map(o=>{
+const b=base(o.key); const arr=selected(o.key); const f=free(o.key); const parts=[];
+if(b) parts.push(b); if(arr.length) parts.push('Achados selecionados: '+arr.join('; ')); if(f) parts.push(f);
+return parts.length?`${o.title}: ${parts.join(' ')}.`:'';
+});
+out.push(section('6. EXAME INTERNO - TÉCNICA DE VIRCHOW',internalLines));
+const lacre=val('lacre_anatomo');
+out.push(section('7. EXAMES COMPLEMENTARES',[
+line('Exames solicitados','exames'), matrixText(), line('Radiológico','radiologico'), line('Toxicológico post mortem','toxicologico'), line('Alcoolemia post mortem','alcoolemia'), line('Toxicológico para agrotóxicos e pesticidas','agrotoxicos'), ...fragmentText(), line('Observações anatomopatológicas','fragmentos')
+]));
+document.getElementById('output').textContent=out.filter(Boolean).join('\n');
+}
+function copyReport(){generateReport();navigator.clipboard.writeText(document.getElementById('output').textContent).then(()=>alert('Texto copiado.'))}
+function expandAll(open){document.querySelectorAll('details.card').forEach(d=>d.open=open)}
+function clearAll(){if(!confirm('Limpar todos os campos e seleções?'))return;document.querySelectorAll('input,textarea').forEach(x=>{ if(!x.dataset.base) x.value=''; });document.querySelectorAll('.chip.on').forEach(x=>x.classList.remove('on'));document.getElementById('lesions').innerHTML='';lesionCount=0;document.getElementById('scars').innerHTML='';scarCount=0;document.getElementById('fragments').innerHTML='';document.getElementById('output').textContent=''}
+buildInternal(); initChips(); addLesion(); addFragment(); generateReport();
+</script></body></html>
